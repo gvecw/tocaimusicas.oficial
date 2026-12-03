@@ -1,0 +1,122 @@
+[
+  {
+    "nome": "Tião Carreiro & Pardinho",
+    "foto": "/public/cantores/tiao-carreiro-e-pardinho.webp",
+    "quantidade_musicas": 60
+  },
+  {
+    "nome": "Milionário & José Rico",
+    "foto": "/public/cantores/milionario-e-jose-rico.webp",
+    "quantidade_musicas": 55
+  },
+  {
+    "nome": "Trio Parada Dura",
+    "foto": "/public/cantores/trio-parada-dura.webp",
+    "quantidade_musicas": 50
+  },
+  {
+    "nome": "Chitãozinho & Xororó",
+    "foto": "/public/cantores/chitaozinho-e-xororo.webp",
+    "quantidade_musicas": 55
+  },
+  {
+    "nome": "Leandro & Leonardo",
+    "foto": "/public/cantores/leandro-e-leonardo.webp",
+    "quantidade_musicas": 50
+  },
+  {
+    "nome": "Zezé Di Camargo & Luciano",
+    "foto": "/public/cantores/zeze-di-camargo-e-luciano.webp",
+    "quantidade_musicas": 50
+  },
+  {
+    "nome": "Liu & Léu",
+    "foto": "/public/cantores/liu-e-leu.webp",
+    "quantidade_musicas": 40
+  },
+  {
+    "nome": "Tonico & Tinoco",
+    "foto": "/public/cantores/tonico-e-tinoco.webp",
+    "quantidade_musicas": 55
+  },
+  {
+    "nome": "Pena Branca & Xavantinho",
+    "foto": "/public/cantores/pena-branca-e-xavantinho.webp",
+    "quantidade_musicas": 45
+  },
+  {
+    "nome": "Teodoro & Sampaio",
+    "foto": "/public/cantores/teodoro-e-sampaio.webp",
+    "quantidade_musicas": 45
+  },
+  {
+    "nome": "João Mineiro & Marciano",
+    "foto": "/public/cantores/joao-mineiro-e-marciano.webp",
+    "quantidade_musicas": 45
+  },
+  {
+    "nome": "Gilberto & Gilmar",
+    "foto": "/public/cantores/gilberto-e-gilmar.webp",
+    "quantidade_musicas": 40
+  },
+  {
+    "nome": "Matogrosso & Mathias",
+    "foto": "/public/cantores/matogrosso-e-mathias.webp",
+    "quantidade_musicas": 45
+  },
+  {
+    "nome": "Chrystian & Ralf",
+    "foto": "/public/cantores/chrystian-e-ralf.webp",
+    "quantidade_musicas": 45
+  },
+  {
+    "nome": "Gian & Giovani",
+    "foto": "/public/cantores/gian-e-giovani.webp",
+    "quantidade_musicas": 40
+  },
+  {
+    "nome": "Rionegro & Solimões",
+    "foto": "/public/cantores/rionegro-e-solimoes.webp",
+    "quantidade_musicas": 45
+  },
+  {
+    "nome": "Almir Sater",
+    "foto": "/public/cantores/almir-sater.webp",
+    "quantidade_musicas": 40
+  },
+  {
+    "nome": "Sérgio Reis",
+    "foto": "/public/cantores/sergio-reis.webp",
+    "quantidade_musicas": 45
+  },
+  {
+    "nome": "Cezar & Paulinho",
+    "foto": "/public/cantores/cezar-e-paulinho.webp",
+    "quantidade_musicas": 40
+  },
+  {
+    "nome": "Duduca & Dalvan",
+    "foto": "/public/cantores/duduca-e-dalvan.webp",
+    "quantidade_musicas": 35
+  },
+  {
+    "nome": "Zé Mulato & Cassiano",
+    "foto": "/public/cantores/ze-mulato-e-cassiano.webp",
+    "quantidade_musicas": 40
+  },
+  {
+    "nome": "Lourenço & Lourival",
+    "foto": "/public/cantores/lourenco-e-lourival.webp",
+    "quantidade_musicas": 40
+  },
+  {
+    "nome": "Belmonte & Amaraí",
+    "foto": "/public/cantores/belmonte-e-amarai.webp",
+    "quantidade_musicas": 35
+  },
+  {
+    "nome": "Os Serranos",
+    "foto": "/public/cantores/os-serranos.webp",
+    "quantidade_musicas": 40
+  }
+]
