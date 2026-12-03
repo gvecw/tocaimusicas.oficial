@@ -150,7 +150,12 @@
     }
     const bar = document.getElementById('qz-barra-fixa');
     if (bar) bar.remove();
-    document.querySelector('.qz-col')?.classList.remove('com-barra-fixa');
+    const loadBar = document.getElementById('qz-load-fixo');
+    if (loadBar) loadBar.remove();
+    const urgenciaBar = document.getElementById('qz-urgencia-faixa');
+    if (urgenciaBar) urgenciaBar.remove();
+    const col = document.querySelector('.qz-col');
+    col?.classList.remove('com-barra-fixa', 'com-faixa-topo');
   }
 
   // ---------------------------------------------------------------------------
@@ -536,9 +541,10 @@
             <div id="qz-load-barra" class="qz-load-barra"></div>
           </div>
           <span id="qz-load-pct" class="qz-load-pct texto-pequeno">0%</span>
+          <p id="qz-load-status" class="qz-load-status texto-pequeno">Separando as músicas...</p>
         </div>
 
-        <div id="qz-load-grid" class="qz-pastas-grid" aria-label="Pastas dos cantores escolhidos">
+        <div id="qz-load-grid" class="qz-pastas-grid qz-load-grid" aria-label="Pastas dos cantores escolhidos">
           ${listaCantores.map((nome, idx) => {
             const info = mapaArtistas.get(nome);
             const foto = info && info.foto ? info.foto : '';
@@ -547,6 +553,7 @@
                 <div class="qz-pasta-foto-wrap">
                   ${foto ? `<img class="qz-pasta-foto" src="${esc(foto)}" alt="${esc(nome)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">` : ''}
                   <span class="qz-pasta-iniciais subtitulo" style="${foto ? 'display:none;' : ''}">${getInitials(nome)}</span>
+                  <span class="qz-pasta-check destaque" aria-hidden="true">✓</span>
                   <span class="qz-pasta-badge" aria-hidden="true">${folderSvg}</span>
                 </div>
                 <span class="texto destaque">${esc(nome)}</span>
@@ -560,8 +567,6 @@
             <p class="texto">Todos os outros cantores da coleção também vêm junto. São mais de 7.000 modões.</p>
           </div>
         </div>
-
-        <button id="qz-ver-modoes" type="button" class="qz-cta texto destaque oculto">VER MEUS MODÕES →</button>
       </section>
     `;
   }
@@ -570,11 +575,20 @@
     const barraElLoad = document.getElementById('qz-load-barra');
     const trilhaElLoad = barraElLoad.parentElement;
     const pctEl = document.getElementById('qz-load-pct');
+    const statusEl = document.getElementById('qz-load-status');
     const cards = Array.from(palcoEl.querySelectorAll('#qz-load-grid .qz-pasta-card'));
     const bonusCard = document.getElementById('qz-load-bonus');
-    const verBtn = document.getElementById('qz-ver-modoes');
 
-    verBtn.addEventListener('click', next);
+    const loadFixo = document.createElement('div');
+    loadFixo.id = 'qz-load-fixo';
+    loadFixo.className = 'qz-load-fixo';
+    loadFixo.innerHTML = `
+      <div class="qz-load-fixo-inner">
+        <button id="qz-ver-modoes" type="button" class="qz-load-fixo-btn">Quero meus modões</button>
+      </div>
+    `;
+    document.body.appendChild(loadFixo);
+    document.getElementById('qz-ver-modoes').addEventListener('click', next);
 
     let pct = 0;
     const totalMs = 5000;
@@ -589,6 +603,10 @@
       trilhaElLoad.setAttribute('aria-valuenow', String(rounded));
       pctEl.textContent = `${rounded}%`;
 
+      if (pct >= 40 && pct < 100) {
+        statusEl.textContent = 'Organizando as pastas por cantor...';
+      }
+
       const targetShown = Math.min(cards.length, Math.floor((pct / 95) * cards.length));
       while (shownCount < targetShown) {
         const card = cards[shownCount];
@@ -600,6 +618,7 @@
       if (pct >= 100) {
         clearInterval(loadingTimer);
         loadingTimer = null;
+        statusEl.textContent = 'Tudo pronto!';
         cards.forEach((c) => {
           if (c.classList.contains('oculto')) {
             c.classList.remove('oculto');
@@ -608,8 +627,7 @@
         });
         bonusCard.classList.remove('oculto');
         bonusCard.classList.add('aparece');
-        verBtn.classList.remove('oculto');
-        verBtn.classList.add('aparece');
+        loadFixo.classList.add('visivel');
       }
     }, tickMs);
   }
@@ -620,19 +638,6 @@
     const lista = cantores.length ? cantores : ['Tião Carreiro & Pardinho'];
     const escolhidos = lista.slice(0, 5);
     const meioIdx = Math.floor(escolhidos.length / 2);
-
-    let introCantores = '';
-    if (todosSelecionados()) {
-      introCantores = 'Separamos a coleção completa de todos os cantores pra você.';
-    } else if (lista.length === 1) {
-      introCantores = `Separamos a coleção completa de ${lista[0]}.`;
-    } else if (lista.length === 2) {
-      introCantores = `Separamos a coleção completa de ${lista[0]} e ${lista[1]}.`;
-    } else {
-      const resto = lista.length - 2;
-      introCantores = `Separamos a coleção completa de ${lista[0]}, ${lista[1]} e mais ${resto} ${resto === 1 ? 'cantor' : 'cantores'} que você escolheu.`;
-    }
-    const subheadline = `${introCantores} É só baixar e ouvir de novo do jeito que tocava antigamente, com som limpo.`;
 
     const faqs = [
       {
@@ -658,10 +663,11 @@
     ];
 
     return `
-      <section class="qz-tela entra">
+      <section class="qz-tela qz-oferta-tela entra">
         <div class="qz-oferta-topo">
-          <h1 class="titulo qz-oferta-h1">Pronto! Seus modões estão separados</h1>
-          <p class="texto qz-oferta-sub">${esc(subheadline)}</p>
+          <h1 class="titulo qz-oferta-h1">Pronto! Seus modões já estão separados</h1>
+          <p class="texto qz-oferta-sub">A coleção completa de cada cantor que você escolheu, organizada em pastas, pra ouvir no celular, no pendrive ou no computador.</p>
+          <span class="qz-oferta-selo texto destaque">Pagamento único, sem mensalidade</span>
 
           <div class="qz-capas" aria-label="Cantores da sua coleção">
             ${escolhidos.map((nome, idx) => {
@@ -675,77 +681,80 @@
             }).join('')}
           </div>
 
-          <button id="qz-ir-preco" type="button" class="qz-cta texto destaque">QUERO MEUS MODÕES</button>
-          <p class="qz-abaixo-btn texto-pequeno">Pagamento único de R$37. Sem mensalidade.</p>
+          <button id="qz-ir-preco" type="button" class="qz-cta texto destaque qz-scroll-preco">QUERO MEUS MODÕES</button>
         </div>
 
-        <h2 class="titulo">O que chega pra você</h2>
-        <div class="qz-selos">
-          <div class="qz-selo-item texto">
-            <span class="qz-selo-ico" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
-              </svg>
-            </span>
-            <span>Os modões com som limpo, em MP3 de 320 kbps, sem aquele chiado das músicas que sobraram no YouTube.</span>
-          </div>
-          <div class="qz-selo-item texto">
-            <span class="qz-selo-ico" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-              </svg>
-            </span>
-            <span>Cada cantor na sua própria pasta. É só abrir e achar quem você quer ouvir.</span>
-          </div>
-          <div class="qz-selo-item texto">
-            <span class="qz-selo-ico" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
-              </svg>
-            </span>
-            <span>Baixou uma vez, ouve quando quiser: no carro, em casa ou na roça, até sem internet.</span>
-          </div>
-          <div class="qz-selo-item texto">
-            <span class="qz-selo-ico" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-            </span>
-            <span>Tudo vem de uma vez só, sem precisar baixar música por música.</span>
+        <div class="qz-secao">
+          <h2 class="titulo">O que chega pra você</h2>
+          <div class="qz-selos">
+            <div class="qz-selo-item texto">
+              <span class="qz-selo-ico" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                </svg>
+              </span>
+              <span>Os modões com som limpo, em MP3 de 320 kbps, sem aquele chiado das músicas que sobraram no YouTube.</span>
+            </div>
+            <div class="qz-selo-item texto">
+              <span class="qz-selo-ico" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                </svg>
+              </span>
+              <span>Cada cantor na sua própria pasta. É só abrir e achar quem você quer ouvir.</span>
+            </div>
+            <div class="qz-selo-item texto">
+              <span class="qz-selo-ico" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
+                </svg>
+              </span>
+              <span>Baixou uma vez, ouve quando quiser: no carro, em casa ou na roça, até sem internet.</span>
+            </div>
+            <div class="qz-selo-item texto">
+              <span class="qz-selo-ico" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </span>
+              <span>Tudo vem de uma vez só, sem precisar baixar música por música.</span>
+            </div>
           </div>
         </div>
 
-        <a href="${CHECKOUT_URL}" class="qz-cta texto destaque">QUERO MEUS MODÕES →</a>
+        <button type="button" class="qz-cta texto destaque qz-scroll-preco">QUERO MEUS MODÕES →</button>
 
-        <h2 class="titulo">Como você recebe</h2>
-        <div class="qz-como">
-          <div class="qz-como-passo texto">
-            <span class="qz-como-ico" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="2"/>
-                <line x1="2" y1="10" x2="22" y2="10"/>
-              </svg>
-            </span>
-            <span><span class="qz-como-num subtitulo">1.</span> Você paga no Pix, uma vez só.</span>
-          </div>
-          <div class="qz-como-passo texto">
-            <span class="qz-como-ico" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                <polyline points="22,6 12,13 2,6"/>
-              </svg>
-            </span>
-            <span><span class="qz-como-num subtitulo">2.</span> Na hora, o link chega no seu e-mail e no seu WhatsApp.</span>
-          </div>
-          <div class="qz-como-passo texto">
-            <span class="qz-como-ico" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-            </span>
-            <span><span class="qz-como-num subtitulo">3.</span> Você baixa as pastas e passa pro pendrive, pro celular ou pro computador.</span>
+        <div class="qz-secao">
+          <h2 class="titulo">Como você recebe</h2>
+          <div class="qz-como">
+            <div class="qz-como-passo texto">
+              <span class="qz-como-ico" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2"/>
+                  <line x1="2" y1="10" x2="22" y2="10"/>
+                </svg>
+              </span>
+              <span><span class="qz-como-num subtitulo">1.</span> Você paga no Pix, uma vez só.</span>
+            </div>
+            <div class="qz-como-passo texto">
+              <span class="qz-como-ico" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+              </span>
+              <span><span class="qz-como-num subtitulo">2.</span> Na hora, o link chega no seu e-mail e no seu WhatsApp.</span>
+            </div>
+            <div class="qz-como-passo texto">
+              <span class="qz-como-ico" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </span>
+              <span><span class="qz-como-num subtitulo">3.</span> Você baixa as pastas e passa pro pendrive, pro celular ou pro computador.</span>
+            </div>
           </div>
         </div>
 
@@ -757,11 +766,11 @@
           </div>
           <span class="texto-pequeno">Pagamento único. Sem mensalidade.</span>
           <ul class="qz-preco-itens">
-            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>A coleção completa dos cantores que você escolheu</span></li>
-            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Todos os outros cantores, com mais de 7.000 modões</span></li>
-            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Som limpo, em MP3 de 320 kbps</span></li>
+            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Coleção completa dos seus cantores</span></li>
+            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Mais de 7.000 modões de todos os cantores</span></li>
+            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Som limpo em MP3 de 320 kbps</span></li>
             <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Baixou, é seu pra sempre</span></li>
-            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>O link chega no seu e-mail e no seu WhatsApp</span></li>
+            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Chega no seu e-mail e no WhatsApp</span></li>
           </ul>
           <a href="${CHECKOUT_URL}" class="qz-cta texto destaque">QUERO MEUS MODÕES</a>
           <p class="texto-pequeno">🔒 Pagamento seguro no Pix</p>
@@ -776,31 +785,38 @@
           <p class="texto">Você compra, baixa e escuta com calma. Se em até 30 dias achar que não valeu a pena, é só pedir que devolvemos todo o seu dinheiro.</p>
         </div>
 
-        <h2 class="titulo">Perguntas frequentes</h2>
-        <div class="qz-faq">
-          ${faqs.map((item) => `
-            <div class="qz-faq-item">
-              <button type="button" class="qz-faq-btn texto destaque" aria-expanded="false">
-                <span>${item.p}</span>
-                <span class="qz-faq-sinal subtitulo" aria-hidden="true">+</span>
-              </button>
-              <div class="qz-faq-resp texto">${item.r}</div>
-            </div>
-          `).join('')}
+        <div class="qz-secao">
+          <h2 class="titulo">Perguntas frequentes</h2>
+          <div class="qz-faq">
+            ${faqs.map((item) => `
+              <div class="qz-faq-item">
+                <button type="button" class="qz-faq-btn texto destaque" aria-expanded="false">
+                  <span>${item.p}</span>
+                  <span class="qz-faq-sinal subtitulo" aria-hidden="true">+</span>
+                </button>
+                <div class="qz-faq-resp texto">${item.r}</div>
+              </div>
+            `).join('')}
+          </div>
         </div>
       </section>
     `;
   }
 
   function bindResultado() {
-    const irPrecoBtn = document.getElementById('qz-ir-preco');
-    const precoCard = document.getElementById('qz-preco-card');
+    const urgencia = document.createElement('div');
+    urgencia.id = 'qz-urgencia-faixa';
+    urgencia.className = 'qz-urgencia-faixa';
+    urgencia.textContent = 'Sua seleção fica guardada só até hoje às 23h59';
+    document.body.prepend(urgencia);
+    document.querySelector('.qz-col')?.classList.add('com-faixa-topo');
 
-    if (irPrecoBtn && precoCard) {
-      irPrecoBtn.addEventListener('click', () => {
+    const precoCard = document.getElementById('qz-preco-card');
+    const scrollParaPreco = () => {
+      if (precoCard) {
         precoCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-    }
+      }
+    };
 
     const faqItems = Array.from(palcoEl.querySelectorAll('.qz-faq-item'));
     faqItems.forEach((item) => {
@@ -828,7 +844,7 @@
             <span class="preco qz-preco-cifrao">R$</span>
             <strong class="preco qz-preco-num">37</strong>
           </div>
-          <a href="${CHECKOUT_URL}" class="qz-cta texto destaque">QUERO MEUS MODÕES</a>
+          <button type="button" class="qz-cta texto destaque qz-scroll-preco">QUERO MEUS MODÕES</button>
         </div>
       `;
       document.body.appendChild(bar);
@@ -846,6 +862,10 @@
         window.addEventListener('scroll', updateBar, { passive: true });
       }
     }
+
+    document.querySelectorAll('.qz-scroll-preco').forEach((btn) => {
+      btn.addEventListener('click', scrollParaPreco);
+    });
   }
 
   function telaPassos() {
