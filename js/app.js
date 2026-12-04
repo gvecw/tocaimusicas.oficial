@@ -725,37 +725,51 @@
         <button type="button" class="qz-cta texto destaque qz-scroll-preco">QUERO MEUS MODÕES →</button>
 
         <div class="qz-secao">
-          <h2 class="titulo">Como você recebe</h2>
-          <div class="qz-como">
-            <div class="qz-como-passo texto">
-              <span class="qz-como-ico" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="5" width="20" height="14" rx="2"/>
-                  <line x1="2" y1="10" x2="22" y2="10"/>
-                </svg>
-              </span>
-              <span><span class="qz-como-num subtitulo">1.</span> Você paga no Pix, uma vez só.</span>
+          <h2 class="titulo">Pronto pra ouvir em 2 minutos</h2>
+          <div class="qz-entrega-preview">
+            <div class="qz-entrega-dupla">
+              <div class="qz-entrega-item">
+                <img class="qz-entrega-img" src="/public/whatsapp-entrega.webp" alt="Entrega no WhatsApp">
+                <p class="texto-pequeno qz-entrega-leg">No WhatsApp</p>
+              </div>
+              <div class="qz-entrega-item">
+                <img class="qz-entrega-img" src="/public/email-entrega.webp" alt="Entrega no e-mail">
+                <p class="texto-pequeno qz-entrega-leg">No e-mail</p>
+              </div>
             </div>
-            <div class="qz-como-passo texto">
-              <span class="qz-como-ico" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                  <polyline points="22,6 12,13 2,6"/>
-                </svg>
-              </span>
-              <span><span class="qz-como-num subtitulo">2.</span> Na hora, o link chega no seu e-mail e no seu WhatsApp.</span>
+            <p class="texto-pequeno qz-entrega-leg">Chega nos dois, na hora, depois do Pix.</p>
+          </div>
+          <div class="qz-timeline">
+            <div class="qz-timeline-item">
+              <span class="qz-timeline-num texto destaque">1</span>
+              <div class="qz-timeline-txt">
+                <strong class="texto destaque">Finalize o pedido</strong>
+                <span class="texto-pequeno">Pelo Pix.</span>
+              </div>
             </div>
-            <div class="qz-como-passo texto">
-              <span class="qz-como-ico" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-              </span>
-              <span><span class="qz-como-num subtitulo">3.</span> Você baixa as pastas e passa pro pendrive, pro celular ou pro computador.</span>
+            <div class="qz-timeline-item">
+              <span class="qz-timeline-num texto destaque">2</span>
+              <div class="qz-timeline-txt">
+                <strong class="texto destaque">Receba no e-mail e no WhatsApp</strong>
+                <span class="texto-pequeno">O link chega na mesma hora.</span>
+              </div>
+            </div>
+            <div class="qz-timeline-item">
+              <span class="qz-timeline-num texto destaque">3</span>
+              <div class="qz-timeline-txt">
+                <strong class="texto destaque">Baixe suas pastas</strong>
+                <span class="texto-pequeno">Cada cantor numa pasta separada.</span>
+              </div>
+            </div>
+            <div class="qz-timeline-item">
+              <span class="qz-timeline-num texto destaque">4</span>
+              <div class="qz-timeline-txt">
+                <strong class="texto destaque">Coloque pra tocar</strong>
+                <span class="texto-pequeno">No celular, no pendrive ou no computador.</span>
+              </div>
             </div>
           </div>
+          <button type="button" class="qz-cta texto destaque qz-scroll-preco">QUERO MEUS MODÕES</button>
         </div>
 
         <div id="qz-preco-card" class="qz-preco-card">
