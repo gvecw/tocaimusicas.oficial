@@ -1,5 +1,20 @@
 (() => {
-  const CHECKOUT_URL = '#checkout';
+  const CHECKOUT_URL = 'https://tilimcheckout.com/checkout?p=bd458ee79cd9938d8c35442422beac6c';
+
+  function buildCheckoutUrl() {
+    try {
+      const target = new URL(CHECKOUT_URL);
+      const current = new URLSearchParams(window.location.search);
+      current.forEach((value, key) => {
+        if (/^utm_/i.test(key) && !target.searchParams.has(key)) {
+          target.searchParams.set(key, value);
+        }
+      });
+      return target.toString();
+    } catch {
+      return CHECKOUT_URL;
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Fluxo do quiz (telas nomeadas, na ordem)
@@ -773,21 +788,24 @@
         </div>
 
         <div id="qz-preco-card" class="qz-preco-card">
-          <span class="subtitulo">Coleção Modão Raiz</span>
-          <div class="qz-preco-linha">
-            <span class="preco qz-preco-cifrao">R$</span>
-            <strong class="preco qz-preco-num">37</strong>
+          <div class="qz-preco-topo texto destaque">COLEÇÃO MODÃO RAIZ COMPLETA</div>
+          <div class="qz-preco-corpo">
+            <div class="qz-preco-linha">
+              <span class="preco qz-preco-cifrao">R$</span>
+              <strong class="preco qz-preco-num">29</strong>
+              <span class="preco qz-preco-centavos">,90</span>
+            </div>
+            <span class="texto-pequeno">Pagamento único. Sem mensalidade.</span>
+            <ul class="qz-preco-itens">
+              <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Coleção completa dos seus cantores</span></li>
+              <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Mais de 7.000 modões de todos os cantores</span></li>
+              <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Som limpo em MP3 de 320 kbps</span></li>
+              <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Baixou, é seu pra sempre</span></li>
+              <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Chega no seu e-mail e no WhatsApp</span></li>
+            </ul>
+            <a href="${buildCheckoutUrl()}" class="qz-cta qz-preco-cta texto destaque">QUERO MEUS MODÕES</a>
+            <p class="texto-pequeno">🔒 Pagamento seguro no Pix</p>
           </div>
-          <span class="texto-pequeno">Pagamento único. Sem mensalidade.</span>
-          <ul class="qz-preco-itens">
-            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Coleção completa dos seus cantores</span></li>
-            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Mais de 7.000 modões de todos os cantores</span></li>
-            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Som limpo em MP3 de 320 kbps</span></li>
-            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Baixou, é seu pra sempre</span></li>
-            <li class="texto"><span class="qz-preco-check destaque" aria-hidden="true">✓</span><span>Chega no seu e-mail e no WhatsApp</span></li>
-          </ul>
-          <a href="${CHECKOUT_URL}" class="qz-cta texto destaque">QUERO MEUS MODÕES</a>
-          <p class="texto-pequeno">🔒 Pagamento seguro no Pix</p>
         </div>
 
         <div class="qz-garantia">
@@ -856,7 +874,8 @@
         <div class="qz-barra-fixa-inner">
           <div class="qz-preco-linha">
             <span class="preco qz-preco-cifrao">R$</span>
-            <strong class="preco qz-preco-num">37</strong>
+            <strong class="preco qz-preco-num">29</strong>
+            <span class="preco qz-preco-centavos">,90</span>
           </div>
           <button type="button" class="qz-cta texto destaque qz-scroll-preco">QUERO MEUS MODÕES</button>
         </div>
