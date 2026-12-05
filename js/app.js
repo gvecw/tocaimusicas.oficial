@@ -1,5 +1,5 @@
 (() => {
-  const CHECKOUT_URL = 'https://tilimcheckout.com/checkout?p=bd458ee79cd9938d8c35442422beac6c';
+  const CHECKOUT_URL = 'https://tilimcheckout.com/checkout?p=8bb9acb0a964bc863afc273b4e3bcf5e';
   let initiateCheckoutFired = false;
 
   function buildCheckoutUrl() {
