@@ -1,5 +1,6 @@
 (() => {
   const CHECKOUT_URL = 'https://tilimcheckout.com/checkout?p=bd458ee79cd9938d8c35442422beac6c';
+  let initiateCheckoutFired = false;
 
   function buildCheckoutUrl() {
     try {
@@ -899,6 +900,17 @@
     document.querySelectorAll('.qz-scroll-preco').forEach((btn) => {
       btn.addEventListener('click', scrollParaPreco);
     });
+
+    const checkoutBtn = document.querySelector('.qz-preco-cta');
+    if (checkoutBtn) {
+      checkoutBtn.addEventListener('click', () => {
+        if (initiateCheckoutFired) return;
+        initiateCheckoutFired = true;
+        if (typeof window.fbq === 'function') {
+          window.fbq('track', 'InitiateCheckout');
+        }
+      });
+    }
   }
 
   function telaPassos() {
