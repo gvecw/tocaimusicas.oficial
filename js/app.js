@@ -1,13 +1,52 @@
 (() => {
   const CHECKOUT_URL = 'https://tilimcheckout.com/checkout?p=8bb9acb0a964bc863afc273b4e3bcf5e';
+  const PROGRESS_STORAGE_KEY = 'modao_quiz_progresso';
+  const UTMS_STORAGE_KEY = 'modao_quiz_utms';
   let initiateCheckoutFired = false;
+
+  function saveUtmsFromUrl() {
+    try {
+      const current = new URLSearchParams(window.location.search);
+      const found = {};
+      let hasUtm = false;
+      current.forEach((value, key) => {
+        if (/^utm_/i.test(key)) {
+          found[key] = value;
+          hasUtm = true;
+        }
+      });
+      if (hasUtm) {
+        const existing = getSavedUtms();
+        sessionStorage.setItem(UTMS_STORAGE_KEY, JSON.stringify({ ...existing, ...found }));
+      }
+    } catch {
+      // ignora erros de armazenamento
+    }
+  }
+
+  function getSavedUtms() {
+    try {
+      const raw = sessionStorage.getItem(UTMS_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  saveUtmsFromUrl();
 
   function buildCheckoutUrl() {
     try {
       const target = new URL(CHECKOUT_URL);
+      const savedUtms = getSavedUtms();
+      Object.entries(savedUtms).forEach(([key, value]) => {
+        if (/^utm_/i.test(key) && !target.searchParams.has(key)) {
+          target.searchParams.set(key, value);
+        }
+      });
       const current = new URLSearchParams(window.location.search);
       current.forEach((value, key) => {
-        if (/^utm_/i.test(key) && !target.searchParams.has(key)) {
+        if (/^utm_/i.test(key)) {
           target.searchParams.set(key, value);
         }
       });
@@ -59,7 +98,42 @@
 
   window.quizState = state;
 
+  function saveProgress() {
+    try {
+      sessionStorage.setItem(
+        PROGRESS_STORAGE_KEY,
+        JSON.stringify({ tela: state.tela, answers: state.answers })
+      );
+    } catch {
+      // ignora erros de armazenamento
+    }
+  }
+
+  function restoreProgress() {
+    try {
+      const raw = sessionStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved && saved.answers && typeof saved.answers === 'object') {
+        state.answers = {
+          p1: typeof saved.answers.p1 === 'string' ? saved.answers.p1 : '',
+          p2: typeof saved.answers.p2 === 'string' ? saved.answers.p2 : '',
+          p3: Array.isArray(saved.answers.p3) ? saved.answers.p3 : [],
+          cantores: Array.isArray(saved.answers.cantores) ? saved.answers.cantores : [],
+          p5: typeof saved.answers.p5 === 'string' ? saved.answers.p5 : '',
+          p6: typeof saved.answers.p6 === 'string' ? saved.answers.p6 : ''
+        };
+      }
+      if (saved && typeof saved.tela === 'string' && FLOW.includes(saved.tela)) {
+        state.tela = saved.tela;
+      }
+    } catch {
+      // ignora erros de armazenamento
+    }
+  }
+
   function saveAnswers() {
+    saveProgress();
     try {
       localStorage.setItem('modao_quiz_respostas', JSON.stringify(state.answers));
     } catch {
@@ -195,6 +269,7 @@
     clearTimers();
     cleanupStickyBar();
     state.tela = tela;
+    saveProgress();
     updateHeader();
     render();
     window.scrollTo(0, 0);
@@ -251,7 +326,7 @@
     `;
   }
 
-  // Escolha única: marca opção (borda verde + ✓), mostra frase e libera "Continuar →".
+  // Escolha única: marca opção (borda verde + ✓) e avança automaticamente após 300ms.
   function telaEscolhaUnica(key) {
     const q = PERGUNTAS[key];
     const atual = state.answers[key];
@@ -269,9 +344,6 @@
           `).join('')}
         </div>
         <div id="qz-feedback" class="qz-feedback texto ${temResposta ? 'visivel' : ''}" role="status" aria-live="polite">${temResposta ? q.resposta : ''}</div>
-        <div class="qz-cta-wrap">
-          <button id="qz-next-unica" type="button" class="qz-cta texto destaque" ${temResposta ? '' : 'disabled'}>Continuar →</button>
-        </div>
       </section>
     `;
   }
@@ -280,16 +352,20 @@
     const q = PERGUNTAS[key];
     const botoes = Array.from(palcoEl.querySelectorAll('.qz-op'));
     const feedbackEl = document.getElementById('qz-feedback');
-    const nextBtn = document.getElementById('qz-next-unica');
+    let avancando = false;
 
     botoes.forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (avancando) return;
+        avancando = true;
+
         state.answers[key] = btn.dataset.val;
         saveAnswers();
 
         botoes.forEach((b) => {
           b.classList.remove('selecionada');
           b.setAttribute('aria-checked', 'false');
+          b.disabled = true;
         });
         btn.classList.add('selecionada');
         btn.setAttribute('aria-checked', 'true');
@@ -299,12 +375,11 @@
         void feedbackEl.offsetWidth;
         feedbackEl.classList.add('visivel');
 
-        nextBtn.disabled = false;
+        feedbackTimer = setTimeout(() => {
+          feedbackTimer = null;
+          next();
+        }, 300);
       });
-    });
-
-    nextBtn.addEventListener('click', () => {
-      if (state.answers[key]) next();
     });
   }
 
@@ -1001,6 +1076,7 @@
     }
   }
 
+  restoreProgress();
   updateHeader();
   render();
 })();
